@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/update_top10.py
+      - run: python update_top10.py
         env:
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
       - name: Commit data
