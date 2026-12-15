@@ -123,16 +123,18 @@ h2{font-size:17px;margin:4px 0 12px;display:flex;justify-content:space-between;a
 
 <script>
 {
-/* API keys live only in this browser's storage, entered once in Settings. Never commit them. */
+/* API keys live on the server (Supabase function watchpick-api). The site never asks for them. */
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-let KEY=store.get('wp-tmdb'),OMDB_KEY=store.get('wp-omdb');
+const PROXY='https://ghfmhgneqpxdbaicjkma.supabase.co/functions/v1/watchpick-api';
+const KEY=true,OMDB_KEY=true;
+try{localStorage.removeItem('wp-tmdb');localStorage.removeItem('wp-omdb');}catch(e){}
 let REGION=store.get('wp-country')==='KR'?'KR':'SG';
-const API='https://api.themoviedb.org/3',IMG='https://image.tmdb.org/t/p/';
+const API=PROXY+'/3',IMG='https://image.tmdb.org/t/p/';
 
 const TXT={
   en:{all:'All',allGenres:'All genres',pop:'Popular',hot:'Trending now',rate:'Top rated',new:'Newest',trend:'Trending',trendNote:'Trending this week',rise:'Rising',riseNote:'Rising fast today',t10:k=>`Netflix Top 10 · ${k==='movie'?'Movies':'Shows'}`,week:w=>`Week of ${w}`,regions:{GLOBAL:'Global',KR:'Korea',SG:'Singapore',US:'US'},weeksIn:n=>`${n} weeks in Top 10`,allC:'All countries',ko:'Korean',hw:'Hollywood',
       picks:"Today's 3 picks",shuffle:'Shuffle',loading:'Loading…',none:'Nothing matches these filters',more:'Load more',
-      err:'Could not load. Check your internet connection or API key',season:n=>`Season ${n}`,perEp:'per ep',
+      err:'Could not load. Check your internet connection and try again',season:n=>`Season ${n}`,perEp:'per ep',
       eps:(s,e)=>`${s} season${s>1?'s':''} · ${e} eps`,votes:n=>`${n} votes`,few:'Few ratings',fewNote:n=>`Only ${n} votes, score may be unreliable`,
       trailer:'▶ Watch trailer',yt:'Open on YouTube',noTr:'No trailer available',noProv:c=>`Not on a subscription service in ${c}`,cn:{SG:'Singapore',KR:'Korea'},
       noOv:'No overview available',close:'Close',detailErr:'Could not load details',noPoster:'No poster',
@@ -141,7 +143,7 @@ const TXT={
       hm:(h,m)=>`${h}h${m?` ${m}m`:''}`,m:m=>`${m}m`},
   ko:{all:'전체',allGenres:'모든 장르',pop:'인기순',hot:'요즘 많이 보는 중',rate:'평점 높은 순',new:'최신순',trend:'요즘 인기',trendNote:'이번 주 많이 보는 중',rise:'급상승',riseNote:'오늘 급상승 중',t10:k=>`넷플릭스 Top 10 · ${k==='movie'?'영화':'시리즈'}`,week:w=>`${w} 주간`,regions:{GLOBAL:'전 세계',KR:'한국',SG:'싱가포르',US:'미국'},weeksIn:n=>`Top 10 ${n}주째`,allC:'전체 국가',ko:'한국 영화',hw:'할리우드',
       picks:'오늘의 추천 3',shuffle:'다시 뽑기',loading:'불러오는 중…',none:'조건에 맞는 작품이 없어요',more:'더 보기',
-      err:'불러오지 못했어요. 인터넷 연결이나 API 키를 확인해줘',season:n=>`시즌 ${n}`,perEp:'회당',
+      err:'불러오지 못했어요. 인터넷 연결을 확인하고 다시 해줘',season:n=>`시즌 ${n}`,perEp:'회당',
       eps:(s,e)=>`시즌 ${s} · ${e}화`,votes:n=>`${n}명 평가`,few:'평가 부족',fewNote:n=>`평가 ${n}명뿐이라 점수가 정확하지 않을 수 있어요`,
       trailer:'▶ 트레일러 보기',yt:'유튜브에서 열기',noTr:'등록된 트레일러가 없어요',noProv:c=>`${c} 구독 서비스에 없음`,cn:{SG:'싱가포르',KR:'한국'},
       noOv:'줄거리 정보가 없어요',close:'닫기',detailErr:'상세 정보를 불러오지 못했어요',noPoster:'포스터 없음',
@@ -188,7 +190,6 @@ const today=new Date().toISOString().slice(0,10);
 
 async function api(path,params={}){
   const u=new URL(API+path);
-  u.searchParams.set('api_key',KEY);
   u.searchParams.set('language',params.language||APILANG());
   for(const [k,v] of Object.entries(params))if(k!=='language'&&v!==''&&v!=null)u.searchParams.set(k,v);
   const r=await fetch(u);
@@ -394,7 +395,7 @@ async function openDetail(it){
         <p class="ov">${esc(ov||t.noOv)}</p>
       </div>`;
     $('x').onclick=close;
-    if(OMDB_KEY&&imdb)fetch(`https://www.omdbapi.com/?i=${encodeURIComponent(imdb)}&apikey=${OMDB_KEY}`).then(r=>r.json()).then(o=>{
+    if(OMDB_KEY&&imdb)fetch(`${PROXY}/omdb?i=${encodeURIComponent(imdb)}`).then(r=>r.json()).then(o=>{
       const el=$('ext');if(!el||o.Response==='False')return;
       const rt=(o.Ratings||[]).find(x=>x.Source==='Rotten Tomatoes');
       el.innerHTML=(o.imdbRating&&o.imdbRating!=='N/A'?`<span class="fact">IMDb <b>★ ${esc(o.imdbRating)}</b> (${esc(o.imdbVotes)})</span>`:'')+(rt?`<span class="fact">Rotten Tomatoes <b>${esc(rt.Value)}</b></span>`:'')+(o.Metascore&&o.Metascore!=='N/A'?`<span class="fact">Metacritic <b>${esc(o.Metascore)}</b></span>`:'');
@@ -437,7 +438,7 @@ $('regions').addEventListener('click',e=>{const b=e.target.closest('[data-r]');i
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')close();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 
-$('gear').addEventListener('click',openSettings);
+$('gear').style.display='none';
 $('country').addEventListener('click',async e=>{
   const b=e.target.closest('[data-c]');if(!b||b.dataset.c===REGION)return;
   REGION=b.dataset.c;store.set('wp-country',REGION);
@@ -451,7 +452,7 @@ async function start(){
   await Promise.all([loadProviders(),loadGenres(),loadTrending(),loadTop10()]);renderTabs();load(true);
 }
 renderStatic();
-if(KEY)start();else{$('status').textContent=T().needKey;$('pickSec').hidden=true;openSettings();}
+start();
 }
 </script>
 </body>
