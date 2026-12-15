@@ -89,7 +89,7 @@ h2{font-size:17px;margin:4px 0 12px;display:flex;justify-content:space-between;a
 <header><div class="wrap">
   <div class="top">
     <h1>Watch<span>Pick</span></h1>
-    <div style="display:flex;gap:6px;align-items:center"><div class="seg" id="country" role="group" aria-label="Country"><button data-c="SG">SG</button><button data-c="KR">KR</button></div><button class="lang" id="lang"></button><button class="lang" id="gear" aria-label="Settings">⚙</button></div>
+    <div style="display:flex;gap:6px;align-items:center"><div class="seg" id="country" role="group" aria-label="Country"><button data-c="SG">SG</button><button data-c="KR">KR</button><button data-c="US">US</button></div><button class="lang" id="lang"></button><button class="lang" id="gear" aria-label="Settings">⚙</button></div>
   </div>
   <nav class="tabs" id="tabs"></nav>
   <div class="chips" id="chips"></div>
@@ -128,7 +128,7 @@ const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}
 const PROXY='https://ghfmhgneqpxdbaicjkma.supabase.co/functions/v1/watchpick-api';
 const KEY=true,OMDB_KEY=true;
 try{localStorage.removeItem('wp-tmdb');localStorage.removeItem('wp-omdb');}catch(e){}
-let REGION=store.get('wp-country')==='KR'?'KR':'SG';
+let REGION=['KR','US'].includes(store.get('wp-country'))?store.get('wp-country'):'SG';
 const API=PROXY+'/3',IMG='https://image.tmdb.org/t/p/';
 
 const TXT={
@@ -136,7 +136,7 @@ const TXT={
       picks:"Today's 3 picks",shuffle:'Shuffle',loading:'Loading…',none:'Nothing matches these filters',more:'Load more',
       err:'Could not load. Check your internet connection and try again',season:n=>`Season ${n}`,perEp:'per ep',
       eps:(s,e)=>`${s} season${s>1?'s':''} · ${e} eps`,votes:n=>`${n} votes`,few:'Few ratings',fewNote:n=>`Only ${n} votes, score may be unreliable`,
-      trailer:'▶ Watch trailer',yt:'Open on YouTube',noTr:'No trailer available',noProv:c=>`Not on a subscription service in ${c}`,cn:{SG:'Singapore',KR:'Korea'},
+      trailer:'▶ Watch trailer',yt:'Open on YouTube',noTr:'No trailer available',noProv:c=>`Not on a subscription service in ${c}`,cn:{SG:'Singapore',KR:'Korea',US:'the US'},
       noOv:'No overview available',close:'Close',detailErr:'Could not load details',noPoster:'No poster',
       foot:c=>`This product uses the TMDB API but is not endorsed or certified by TMDB. Availability based on ${c} subscriptions.`,
       switchTo:'한국어',setT:'Settings',setIntro:'Paste your API keys once. They are saved only in this browser and never uploaded anywhere.',tmdbL:'TMDB API key (required)',omdbL:'OMDb API key (optional, adds IMDb and Rotten Tomatoes)',save:'Save',needKey:'Add your TMDB key in Settings to start',tabs:{movie:'Movies',us:'US Series',kdrama:'K-Drama',variety:'K-Variety'},
@@ -145,7 +145,7 @@ const TXT={
       picks:'오늘의 추천 3',shuffle:'다시 뽑기',loading:'불러오는 중…',none:'조건에 맞는 작품이 없어요',more:'더 보기',
       err:'불러오지 못했어요. 인터넷 연결을 확인하고 다시 해줘',season:n=>`시즌 ${n}`,perEp:'회당',
       eps:(s,e)=>`시즌 ${s} · ${e}화`,votes:n=>`${n}명 평가`,few:'평가 부족',fewNote:n=>`평가 ${n}명뿐이라 점수가 정확하지 않을 수 있어요`,
-      trailer:'▶ 트레일러 보기',yt:'유튜브에서 열기',noTr:'등록된 트레일러가 없어요',noProv:c=>`${c} 구독 서비스에 없음`,cn:{SG:'싱가포르',KR:'한국'},
+      trailer:'▶ 트레일러 보기',yt:'유튜브에서 열기',noTr:'등록된 트레일러가 없어요',noProv:c=>`${c} 구독 서비스에 없음`,cn:{SG:'싱가포르',KR:'한국',US:'미국'},
       noOv:'줄거리 정보가 없어요',close:'닫기',detailErr:'상세 정보를 불러오지 못했어요',noPoster:'포스터 없음',
       foot:c=>`This product uses the TMDB API but is not endorsed or certified by TMDB. ${c} 구독 기준`,
       switchTo:'English',setT:'설정',setIntro:'API 키를 한 번만 넣어줘. 이 브라우저에만 저장되고 어디에도 올라가지 않아.',tmdbL:'TMDB API 키 (필수)',omdbL:'OMDb API 키 (선택, IMDb와 로튼토마토 점수 추가)',save:'저장',needKey:'설정에서 TMDB 키를 넣으면 시작돼',tabs:{movie:'영화',us:'미드',kdrama:'K드라마',variety:'예능'},
@@ -167,6 +167,16 @@ const CATALOG={
     {id:'wavve',name:'Wavve',re:/wavve/i,fb:[]},
     {id:'disney',name:'Disney+',re:/disney/i,fb:[337]},
     {id:'watcha',name:'Watcha',re:/watcha/i,fb:[]}
+  ],
+  US:[
+    {id:'netflix',name:'Netflix',re:/^netflix( standard with ads)?$/i,fb:[8]},
+    {id:'prime',name:'Prime Video',re:/^amazon prime video( with ads)?$/i,fb:[9]},
+    {id:'disney',name:'Disney+',re:/^disney plus$|^disney\+$/i,fb:[337]},
+    {id:'hbo',name:'HBO Max',re:/^(hbo max|max)$/i,fb:[1899,384]},
+    {id:'hulu',name:'Hulu',re:/^hulu$/i,fb:[15]},
+    {id:'apple',name:'Apple TV',re:/^apple tv(\+| plus)?$/i,fb:[350]},
+    {id:'paramount',name:'Paramount+',re:/^paramount(\+| plus)( premium| essential)?$/i,fb:[531]},
+    {id:'peacock',name:'Peacock',re:/^peacock( premium)?( plus)?$/i,fb:[386]}
   ]
 };
 let SERVICES=CATALOG[REGION];
