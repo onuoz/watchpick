@@ -83,6 +83,34 @@ h2{font-size:17px;margin:4px 0 12px;display:flex;justify-content:space-between;a
 .set input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:16px/1.4 ui-monospace,Menlo,monospace;color:var(--ink)}
 .set input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .set .m{margin-top:6px}
+.score.new{background:#2ecc71;color:#08110b;letter-spacing:.04em}
+.fact.newf{background:#2ecc71;color:#08110b;font-weight:700}
+#pickSec{position:relative;margin:0 0 30px;padding:16px 16px 18px;border-radius:18px;max-width:672px;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(255,204,51,.20),transparent 55%),radial-gradient(120% 140% at 100% 100%,rgba(155,93,229,.22),transparent 55%),var(--panel);
+  border:1px solid rgba(255,204,51,.28);box-shadow:0 10px 40px -18px rgba(255,204,51,.45);overflow:hidden}
+#pickSec::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,204,51,.10) 80%,transparent 90%);animation:wpSpin 14s linear infinite;pointer-events:none}
+#pickSec>*{position:relative}
+#pickSec h2{margin-top:0}
+#pickTitle::before{content:"✦ ";color:var(--acc)}
+#pickSec .pickrow{margin-bottom:0}
+#pickSec .card .poster{box-shadow:0 8px 24px -10px rgba(0,0,0,.9);transition:transform .25s ease}
+#pickSec .card:hover .poster{transform:translateY(-4px) scale(1.02)}
+.pickrow .card{animation:wpRise .55s cubic-bezier(.2,.8,.2,1) both}
+.pickrow .card:nth-child(2){animation-delay:.09s}.pickrow .card:nth-child(3){animation-delay:.18s}
+#reroll.spin{animation:wpPulse .4s ease}
+@keyframes wpRise{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes wpSpin{to{transform:rotate(360deg)}}
+@keyframes wpPulse{50%{transform:scale(.92)}}
+@media(prefers-reduced-motion:reduce){#pickSec::before,.pickrow .card,#reroll.spin{animation:none}}
+.revs{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+.revs h4{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.revs h4 a{color:var(--mute);font-size:12px;font-weight:400}
+.rev{background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.rev .who{font-size:13px;font-weight:700;display:flex;gap:8px;align-items:center}
+.rev .who b{color:var(--acc)}
+.rev .who span{color:var(--mute);font-weight:400}
+.rev p{margin:4px 0 0;font-size:14px;color:#d8d3dd;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.rev.open p{display:block}
 </style>
 </head>
 <body>
@@ -135,7 +163,7 @@ const TXT={
   en:{all:'All',allGenres:'All genres',pop:'Popular',hot:'Trending now',rate:'Top rated',new:'Newest',trend:'Trending',trendNote:'Trending this week',rise:'Rising',riseNote:'Rising fast today',t10:k=>`Netflix Top 10 · ${k==='movie'?'Movies':'Shows'}`,week:w=>`Week of ${w}`,regions:{GLOBAL:'Global',KR:'Korea',SG:'Singapore',US:'US'},weeksIn:n=>`${n} weeks in Top 10`,allC:'All countries',ko:'Korean',hw:'Hollywood',
       picks:"Today's 3 picks",shuffle:'Shuffle',loading:'Loading…',none:'Nothing matches these filters',more:'Load more',
       err:'Could not load. Check your internet connection and try again',season:n=>`Season ${n}`,perEp:'per ep',
-      eps:(s,e)=>`${s} season${s>1?'s':''} · ${e} eps`,votes:n=>`${n} votes`,few:'Few ratings',fewNote:n=>`Only ${n} votes, score may be unreliable`,
+      eps:(s,e)=>`${s} season${s>1?'s':''} · ${e} eps`,votes:n=>`${n} votes`,few:'Few ratings',newB:'NEW',newNote:'Just released, ratings still coming in',released:d=>`Released ${d}`,revT:'Reviews',revMore:'More on TMDB',revNone:'No reviews yet',fewNote:n=>`Only ${n} votes, score may be unreliable`,
       trailer:'▶ Watch trailer',yt:'Open on YouTube',noTr:'No trailer available',noProv:c=>`Not on a subscription service in ${c}`,cn:{SG:'Singapore',KR:'Korea',US:'the US'},
       noOv:'No overview available',close:'Close',detailErr:'Could not load details',noPoster:'No poster',
       foot:c=>`This product uses the TMDB API but is not endorsed or certified by TMDB. Availability based on subscriptions in ${c}.`,
@@ -144,7 +172,7 @@ const TXT={
   ko:{all:'전체',allGenres:'모든 장르',pop:'인기순',hot:'요즘 많이 보는 중',rate:'평점 높은 순',new:'최신순',trend:'요즘 인기',trendNote:'이번 주 많이 보는 중',rise:'급상승',riseNote:'오늘 급상승 중',t10:k=>`넷플릭스 Top 10 · ${k==='movie'?'영화':'시리즈'}`,week:w=>`${w} 주간`,regions:{GLOBAL:'전 세계',KR:'한국',SG:'싱가포르',US:'미국'},weeksIn:n=>`Top 10 ${n}주째`,allC:'전체 국가',ko:'한국 영화',hw:'할리우드',
       picks:'오늘의 추천 3',shuffle:'다시 뽑기',loading:'불러오는 중…',none:'조건에 맞는 작품이 없어요',more:'더 보기',
       err:'불러오지 못했어요. 인터넷 연결을 확인하고 다시 해줘',season:n=>`시즌 ${n}`,perEp:'회당',
-      eps:(s,e)=>`시즌 ${s} · ${e}화`,votes:n=>`${n}명 평가`,few:'평가 부족',fewNote:n=>`평가 ${n}명뿐이라 점수가 정확하지 않을 수 있어요`,
+      eps:(s,e)=>`시즌 ${s} · ${e}화`,votes:n=>`${n}명 평가`,few:'평가 부족',newB:'NEW',newNote:'막 나와서 아직 평가가 모이는 중',released:d=>`${d} 공개`,revT:'리뷰',revMore:'TMDB에서 더 보기',revNone:'아직 리뷰가 없어요',fewNote:n=>`평가 ${n}명뿐이라 점수가 정확하지 않을 수 있어요`,
       trailer:'▶ 트레일러 보기',yt:'유튜브에서 열기',noTr:'등록된 트레일러가 없어요',noProv:c=>`${c} 구독 서비스에 없음`,cn:{SG:'싱가포르',KR:'한국',US:'미국'},
       noOv:'줄거리 정보가 없어요',close:'닫기',detailErr:'상세 정보를 불러오지 못했어요',noPoster:'포스터 없음',
       foot:c=>`This product uses the TMDB API but is not endorsed or certified by TMDB. ${c} 구독 기준`,
@@ -274,7 +302,7 @@ async function loadTop10(){
 }
 function renderTop10(){
   const t=T(),kind=st.tab.type,data=top10?.regions;
-  if(!data||!data[region]){$('t10Sec').hidden=true;return;}
+  if(!data||!data[region]||st.svc!=='netflix'){$('t10Sec').hidden=true;return;}
   $('t10Sec').hidden=false;
   $('t10Title').textContent=t.t10(kind);
   $('t10Week').textContent=t.week(data[region].week);
@@ -298,6 +326,10 @@ function buildQuery(){
 /* Bayesian average: pulls low-vote scores toward the typical score so 3 votes of 10 can't beat 5,000 votes of 8.4 */
 const weighted=it=>{const v=it.vote_count||0,m=st.tab.show*4,C=6.8;return (v/(v+m))*(it.vote_average||0)+(m/(v+m))*C;};
 const trusted=it=>(it.vote_count||0)>=st.tab.show;
+const relDate=it=>it.release_date||it.first_air_date||'';
+const isNew=it=>{const d=relDate(it);if(!d)return false;const days=(Date.now()-new Date(d))/864e5;return days>=-1&&days<=45;};
+const fmtDate=d=>{if(!d)return '';const x=new Date(d+'T00:00:00');return lang==='ko'?`${x.getFullYear()}년 ${x.getMonth()+1}월 ${x.getDate()}일`:x.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
+const fmtShort=d=>{const x=new Date(d+'T00:00:00');return lang==='ko'?`${x.getMonth()+1}월 ${x.getDate()}일`:x.toLocaleDateString('en-US',{month:'short',day:'numeric'});};
 
 async function enrich(it){
   try{
@@ -314,7 +346,7 @@ async function enrich(it){
 
 const mins=m=>m?(m>=60?T().hm(Math.floor(m/60),m%60):T().m(m)):'';
 function meta(it){
-  const parts=[(it.release_date||it.first_air_date||'').slice(0,4)];
+  const parts=[isNew(it)?fmtShort(relDate(it)):relDate(it).slice(0,4)];
   if(it.type==='tv'&&it.seasons)parts.push(T().season(it.seasons));
   if(it.rt)parts.push(it.type==='tv'?`${mins(it.rt)} ${T().perEp}`:mins(it.rt));
   return parts.filter(Boolean).join(' · ');
@@ -322,6 +354,7 @@ function meta(it){
 function badge(it){
   const hot=isRising(it)?`<span class="hot rise">${esc(T().rise)}</span>`:isHot(it)?`<span class="hot">${esc(T().trend)}</span>`:'';
   if(trusted(it))return `<span class="score">★ ${it.vote_average.toFixed(1)}</span>`+hot;
+  if(isNew(it))return `<span class="score new">${esc(T().newB)}</span>`+hot;
   return hot||(it.vote_count?`<span class="score few">${esc(T().few)}</span>`:'');
 }
 function card(it,i,k){
@@ -385,11 +418,11 @@ async function openDetail(it){
       isRising(it)?`<span class="fact risef">${esc(t.riseNote)}</span>`:isHot(it)?`<span class="fact hotf">${esc(t.trendNote)}</span>`:'',
       it.weeks?`<span class="fact">${esc(t.weeksIn(it.weeks))}</span>`:'',
       '<span class="ext" id="ext"></span>',
-      d.vote_count?(ok?`<span class="fact">TMDB <b>★ ${d.vote_average.toFixed(1)}</b> (${esc(t.votes(d.vote_count.toLocaleString()))})</span>`
+      !ok&&isNew(d)?`<span class="fact newf">${esc(t.newNote)}</span>`:d.vote_count?(ok?`<span class="fact">TMDB <b>★ ${d.vote_average.toFixed(1)}</b> (${esc(t.votes(d.vote_count.toLocaleString()))})</span>`
                       :`<span class="fact warn">TMDB ★ ${d.vote_average.toFixed(1)} · ${esc(t.fewNote(d.vote_count))}</span>`):'',
       rt?`<span class="fact">${esc(it.type==='tv'?`${mins(rt)} ${t.perEp}`:mins(rt))}</span>`:'',
       it.type==='tv'&&d.number_of_seasons?`<span class="fact">${esc(t.eps(d.number_of_seasons,d.number_of_episodes))}</span>`:'',
-      `<span class="fact">${esc((d.release_date||d.first_air_date||'').slice(0,4))}</span>`,
+      relDate(d)?`<span class="fact">${esc(t.released(fmtDate(relDate(d))))}</span>`:'',
       ...(d.genres||[]).map(g=>`<span class="fact">${esc(g.name)}</span>`)
     ].join('');
     sheet.innerHTML=`<div class="hero" id="hero"><button class="close" id="x" aria-label="${esc(t.close)}">✕</button>
@@ -403,6 +436,7 @@ async function openDetail(it){
           ${imdb?`<a class="btn s" href="https://www.imdb.com/title/${esc(imdb)}/" target="_blank" rel="noopener">IMDb</a>`:''}
         </div>
         <p class="ov">${esc(ov||t.noOv)}</p>
+        <div class="revs" id="revs"></div>
       </div>`;
     $('x').onclick=close;
     if(OMDB_KEY&&imdb)fetch(`${PROXY}/omdb?i=${encodeURIComponent(imdb)}`).then(r=>r.json()).then(o=>{
@@ -410,11 +444,27 @@ async function openDetail(it){
       const rt=(o.Ratings||[]).find(x=>x.Source==='Rotten Tomatoes');
       el.innerHTML=(o.imdbRating&&o.imdbRating!=='N/A'?`<span class="fact">IMDb <b>★ ${esc(o.imdbRating)}</b> (${esc(o.imdbVotes)})</span>`:'')+(rt?`<span class="fact">Rotten Tomatoes <b>${esc(rt.Value)}</b></span>`:'')+(o.Metascore&&o.Metascore!=='N/A'?`<span class="fact">Metacritic <b>${esc(o.Metascore)}</b></span>`:'');
     }).catch(()=>{});
+    loadReviews(it.type,it.id);
     if(tr)$('play').onclick=()=>{$('hero').innerHTML=`<button class="close" id="x2" aria-label="${esc(t.close)}">✕</button><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(tr.key)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;$('x2').onclick=close;};
   }catch(e){
     sheet.innerHTML=`<div class="body">${esc(t.detailErr)} (${esc(e.message)}) <button class="btn s" id="x">${esc(t.close)}</button></div>`;
     $('x').onclick=close;
   }
+}
+async function loadReviews(type,id){
+  const t=T();
+  try{
+    let r=await api(`/${type}/${id}/reviews`,{language:lang==='ko'?'ko-KR':'en-US'});
+    let list=r.results||[];
+    if(!list.length&&lang==='ko'){r=await api(`/${type}/${id}/reviews`,{language:'en-US'});list=r.results||[];}
+    const el=$('revs');if(!el)return;
+    const clean=x=>String(x||'').replace(/<[^>]+>/g,'').replace(/[*_#>`]+/g,'').replace(/\n{3,}/g,'\n\n').trim();
+    const top=list.slice().sort((a,b)=>(b.author_details?.rating!=null)-(a.author_details?.rating!=null)||new Date(b.created_at)-new Date(a.created_at)).slice(0,3);
+    const link=`https://www.themoviedb.org/${type}/${id}/reviews`;
+    el.innerHTML=`<h4><span>${esc(t.revT)}${list.length?` · ${r.total_results||list.length}`:''}</span>${list.length?`<a href="${link}" target="_blank" rel="noopener">${esc(t.revMore)}</a>`:''}</h4>`+
+      (top.length?top.map(v=>`<div class="rev"><div class="who">${esc(v.author||v.author_details?.username||'')}${v.author_details?.rating!=null?`<b>★ ${esc(v.author_details.rating)}</b>`:''}<span>${esc((v.created_at||'').slice(0,10))}</span></div><p>${esc(clean(v.content))}</p></div>`).join(''):`<div class="m">${esc(t.revNone)}</div>`);
+    el.querySelectorAll('.rev').forEach(x=>x.onclick=()=>x.classList.toggle('open'));
+  }catch(e){}
 }
 function openSettings(){
   const t=T();
@@ -442,7 +492,7 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;st.svc=b.dataset.s;renderTabs();load(true);});
 ['genre','sort','origin'].forEach(id=>$(id).addEventListener('change',()=>load(true)));
 $('more').addEventListener('click',()=>{st.page++;load(false);});
-$('reroll').addEventListener('click',renderPicks);
+$('reroll').addEventListener('click',()=>{const b=$('reroll');b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');renderPicks();});
 document.querySelector('main').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;openDetail(c.dataset.k!=null?t10Items[+c.dataset.k]:st.items[+c.dataset.i]);});
 $('regions').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;region=b.dataset.r;try{localStorage.setItem('wp-region',region);}catch(err){}renderTop10();});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')close();});
