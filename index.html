@@ -145,7 +145,7 @@ h2{font-size:17px;margin:4px 0 12px;display:flex;justify-content:space-between;a
     <div class="pickrow" id="picks"></div>
   </section>
   <section>
-    <h2 id="listTitle"></h2>
+    <h2 id="listTitle" style="margin-bottom:2px"></h2><div class="m" id="sortNote" style="margin-bottom:12px"></div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="status"></div>
     <button class="more" id="more" hidden></button>
@@ -166,7 +166,7 @@ let REGION=['KR','US'].includes(store.get('wp-country'))?store.get('wp-country')
 const API=PROXY+'/3',IMG='https://image.tmdb.org/t/p/';
 
 const TXT={
-  en:{all:'All',allGenres:'All genres',pop:'Popular',hot:'Trending now',rate:'Top rated',new:'Newest',trend:'Trending',trendNote:'Trending this week',rise:'Rising',riseNote:'Rising fast today',t10:k=>`Netflix Top 10 · ${k==='movie'?'Movies':'Shows'}`,week:w=>`Week of ${w}`,regions:{GLOBAL:'Global',KR:'Korea',SG:'Singapore',US:'US'},weeksIn:n=>`${n} weeks in Top 10`,allC:'All countries',ko:'Korean',hw:'Hollywood',
+  en:{all:'All',allGenres:'All genres',pick:'Recommended',pop:'Popular',hot:'Trending now',sortNote:{pick:'Well rated and popular right now, best first',hot:'In order of what people are watching this week',rate:n=>`Highest score first, only titles rated by ${n}+ people`,new:'Most recently released first'},rate:'Top rated',new:'Newest',trend:'Trending',trendNote:'Trending this week',rise:'Rising',riseNote:'Rising fast today',t10:k=>`Netflix Top 10 · ${k==='movie'?'Movies':'Shows'}`,week:w=>`Week of ${w}`,regions:{GLOBAL:'Global',KR:'Korea',SG:'Singapore',US:'US'},weeksIn:n=>`${n} weeks in Top 10`,allC:'All countries',ko:'Korean',hw:'Hollywood',
       picks:"Today's 3 picks",shuffle:'Shuffle',loading:'Loading…',none:'Nothing matches these filters',more:'Load more',
       err:'Could not load. Check your internet connection and try again',season:n=>`Season ${n}`,perEp:'per ep',
       eps:(s,e)=>`${s} season${s>1?'s':''} · ${e} eps`,votes:n=>`${n} votes`,few:'Few ratings',newB:'NEW',newNote:'Just released, ratings still coming in',released:d=>`Released ${d}`,revT:'Reviews',revMore:'More on TMDB',revNone:'No reviews yet',fewNote:n=>`Only ${n} votes, score may be unreliable`,
@@ -175,7 +175,7 @@ const TXT={
       foot:c=>`This product uses the TMDB API but is not endorsed or certified by TMDB. Availability based on subscriptions in ${c}.`,
       switchTo:'한국어',setT:'Settings',setIntro:'Paste your API keys once. They are saved only in this browser and never uploaded anywhere.',tmdbL:'TMDB API key (required)',omdbL:'OMDb API key (optional, adds IMDb and Rotten Tomatoes)',save:'Save',needKey:'Add your TMDB key in Settings to start',tabs:{movie:'Movies',us:'US Series',kdrama:'K-Drama',variety:'K-Variety'},
       hm:(h,m)=>`${h}h${m?` ${m}m`:''}`,m:m=>`${m}m`},
-  ko:{all:'전체',allGenres:'모든 장르',pop:'인기순',hot:'요즘 많이 보는 중',rate:'평점 높은 순',new:'최신순',trend:'요즘 인기',trendNote:'이번 주 많이 보는 중',rise:'급상승',riseNote:'오늘 급상승 중',t10:k=>`넷플릭스 Top 10 · ${k==='movie'?'영화':'시리즈'}`,week:w=>`${w} 주간`,regions:{GLOBAL:'전 세계',KR:'한국',SG:'싱가포르',US:'미국'},weeksIn:n=>`Top 10 ${n}주째`,allC:'전체 국가',ko:'한국 영화',hw:'할리우드',
+  ko:{all:'전체',allGenres:'모든 장르',pick:'추천순',pop:'인기순',hot:'요즘 많이 보는 중',sortNote:{pick:'평점도 좋고 요즘 많이 보는 작품부터',hot:'이번 주에 많이 보는 순서대로',rate:n=>`평점 높은 순서, ${n}명 이상 평가한 작품만`,new:'최근에 나온 순서대로'},rate:'평점 높은 순',new:'최신순',trend:'요즘 인기',trendNote:'이번 주 많이 보는 중',rise:'급상승',riseNote:'오늘 급상승 중',t10:k=>`넷플릭스 Top 10 · ${k==='movie'?'영화':'시리즈'}`,week:w=>`${w} 주간`,regions:{GLOBAL:'전 세계',KR:'한국',SG:'싱가포르',US:'미국'},weeksIn:n=>`Top 10 ${n}주째`,allC:'전체 국가',ko:'한국 영화',hw:'할리우드',
       picks:'오늘의 추천 3',shuffle:'다시 뽑기',loading:'불러오는 중…',none:'조건에 맞는 작품이 없어요',more:'더 보기',
       err:'불러오지 못했어요. 인터넷 연결을 확인하고 다시 해줘',season:n=>`시즌 ${n}`,perEp:'회당',
       eps:(s,e)=>`시즌 ${s} · ${e}화`,votes:n=>`${n}명 평가`,few:'평가 부족',newB:'NEW',newNote:'막 나와서 아직 평가가 모이는 중',released:d=>`${d} 공개`,revT:'리뷰',revMore:'TMDB에서 더 보기',revNone:'아직 리뷰가 없어요',fewNote:n=>`평가 ${n}명뿐이라 점수가 정확하지 않을 수 있어요`,
@@ -288,7 +288,7 @@ function renderStatic(){
   for(const b of $('country').children)b.classList.toggle('on',b.dataset.c===REGION);
   $('pickTitle').textContent=t.picks;$('reroll').textContent=t.shuffle;
   $('more').textContent=t.more;$('foot').textContent=t.foot(t.cn[REGION]);
-  opts($('sort'),[['pop',t.pop],['hot',t.hot],['rate',t.rate],['new',t.new]],true);
+  opts($('sort'),[['pick',t.pick],['hot',t.hot],['rate',t.rate],['new',t.new]],true);
   opts($('origin'),[['',t.allC],['ko',t.ko],['en',t.hw]],true);
 }
 function renderTabs(){
@@ -318,12 +318,11 @@ function renderTop10(){
 }
 
 function buildQuery(){
-  const isM=st.tab.type==='movie',sort=$('sort').value,dateKey=isM?'primary_release_date':'first_air_date';
+  const isM=st.tab.type==='movie',sort=$('sort').value,dateKey=isM?'primary_release_date':'first_air_date',page=arguments[0]||st.page;
   const ids=st.svc==='all'?allIds():[...prov[st.svc]];
-  const q={watch_region:REGION,with_watch_monetization_types:'flatrate',with_watch_providers:ids.join('|'),page:st.page,[dateKey+'.lte']:today,...(st.tab.q||{})};
+  const q={watch_region:REGION,with_watch_monetization_types:'flatrate',with_watch_providers:ids.join('|'),page,[dateKey+'.lte']:today,...(st.tab.q||{})};
   q.sort_by=sort==='rate'?'vote_average.desc':sort==='new'?dateKey+'.desc':'popularity.desc';
-  if(sort==='hot')q[dateKey+'.gte']=new Date(Date.now()-150*864e5).toISOString().slice(0,10);
-  q['vote_count.gte']=st.tab.min[sort];
+  q['vote_count.gte']=st.tab.min[sort==='pick'||sort==='hot'?'pop':sort];
   if(!st.tab.noGenre&&$('genre').value)q.with_genres=$('genre').value;
   if(isM&&$('origin').value)q.with_original_language=$('origin').value;
   return q;
@@ -332,6 +331,21 @@ function buildQuery(){
 /* Bayesian average: pulls low-vote scores toward the typical score so 3 votes of 10 can't beat 5,000 votes of 8.4 */
 const weighted=it=>{const v=it.vote_count||0,m=st.tab.show*4,C=6.8;return (v/(v+m))*(it.vote_average||0)+(m/(v+m))*C;};
 const trusted=it=>(it.vote_count||0)>=st.tab.show;
+/* trend position: lower is hotter. today's rank counts a bit more than this week's */
+const trendPos=it=>{const k=(it.type||st.tab.type)+':'+it.id,d=dayRank[k],w=weekRank[k];if(!d&&!w)return Infinity;return Math.min(d?d*0.8:Infinity,w||Infinity);};
+/* Recommended: mostly score, then how popular it is, plus a push for what is trending now */
+function pickScore(it,maxPop){
+  const q=Math.max(0,Math.min(1,(weighted(it)-5.5)/3.5));
+  const pop=Math.log1p(it.popularity||0)/Math.log1p(maxPop||1);
+  const tp=trendPos(it),tr=tp===Infinity?0:Math.max(0,1-tp/80);
+  return q*0.55+pop*0.25+tr*0.20;
+}
+function orderBatch(items){
+  const sort=$('sort').value;
+  if(sort==='pick'){const mx=Math.max(...items.map(x=>x.popularity||0));return items.map(x=>[pickScore(x,mx),x]).sort((a,b)=>b[0]-a[0]).map(a=>a[1]);}
+  if(sort==='hot')return items.map((x,i)=>[trendPos(x),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(a=>a[2]);
+  return items;
+}
 const relDate=it=>it.release_date||it.first_air_date||'';
 const isNew=it=>{const d=relDate(it);if(!d)return false;const days=(Date.now()-new Date(d))/864e5;return days>=-1&&days<=45;};
 const fmtDate=d=>{if(!d)return '';const x=new Date(d+'T00:00:00');return lang==='ko'?`${x.getFullYear()}년 ${x.getMonth()+1}월 ${x.getDate()}일`:x.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});};
@@ -388,14 +402,19 @@ async function load(reset){
   if(reset){st.page=1;st.items=[];$('grid').innerHTML='';$('picks').innerHTML='';}
   $('status').hidden=false;$('status').textContent=T().loading;$('more').hidden=true;
   try{
-    const r=await api(`/discover/${st.tab.type}`,buildQuery());
-    const items=await Promise.all(r.results.map(enrich));
+    const sort=$('sort').value,span=sort==='pick'||sort==='hot'?2:1;
+    const pages=[];for(let k=0;k<span;k++)pages.push(st.page+k);
+    const rs=await Promise.all(pages.map(pg=>api(`/discover/${st.tab.type}`,buildQuery(pg)).catch(e=>pg===st.page?Promise.reject(e):{results:[],total_pages:0})));
+    const seen=new Set(st.items.map(x=>x.id)),raw=[];
+    for(const r of rs)for(const x of r.results)if(!seen.has(x.id)){seen.add(x.id);raw.push(x);}
+    const items=orderBatch(await Promise.all(raw.map(enrich)));
     if(my!==loadId)return;
     const start=st.items.length;
-    st.items.push(...items);st.total=r.total_pages;
+    st.items.push(...items);st.total=rs[0].total_pages;st.page+=span-1;
     $('grid').insertAdjacentHTML('beforeend',items.map((it,k)=>card(it,start+k)).join(''));
     if(reset)renderPicks();
     $('listTitle').textContent=`${T().tabs[st.tab.id]} · ${$('sort').selectedOptions[0].text}`;
+    {const n=T().sortNote[$('sort').value];$('sortNote').textContent=typeof n==='function'?n(st.tab.min.rate):n;}
     $('status').hidden=!!st.items.length;
     $('status').textContent=T().none;
     $('more').hidden=st.page>=st.total;
